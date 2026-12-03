@@ -1,5 +1,7 @@
+import { LoginPage } from './components/pages/LoginPage/LoginPage'
+
 function App() {
-  return null
+  return <LoginPage />
 }
 
 export default App
