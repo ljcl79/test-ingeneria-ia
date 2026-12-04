@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { stubFetch } from '../../../test/fetch'
@@ -18,14 +18,15 @@ describe('RegisterPage', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Crear cuenta' }))
   }
 
-  it('creates the account, signs in and greets the user', async () => {
+  it('creates the account, signs in and moves on', async () => {
     const fetchMock = stubFetch([201], [201, { accessToken: 'abc' }], [200, { name: 'Sofía' }])
-    render(<RegisterPage />)
+    const onSuccess = vi.fn()
+    render(<RegisterPage onSuccess={onSuccess} />)
 
     expect(screen.getByRole('heading', { name: 'Crear cuenta' })).toBeInTheDocument()
     await createAccount()
 
-    expect(await screen.findByText('Cuenta creada. ¡Hola, Sofía!')).toBeInTheDocument()
+    await waitFor(() => expect(onSuccess).toHaveBeenCalledOnce())
     const [url, init] = fetchMock.mock.calls[0]
     expect(url).toBe('/api/users')
     expect(JSON.parse(init.body)).toEqual({
@@ -62,6 +63,6 @@ describe('RegisterPage', () => {
 
   it('links back to the login page', () => {
     render(<RegisterPage />)
-    expect(screen.getByRole('link', { name: '¡Inicia sesión!' })).toHaveAttribute('href', '/')
+    expect(screen.getByRole('link', { name: '¡Inicia sesión!' })).toHaveAttribute('href', '/login')
   })
 })

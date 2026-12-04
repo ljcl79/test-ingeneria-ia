@@ -1,44 +1,19 @@
-// The backend is reached through the `/api` proxy set up in vite.config.ts.
-
-export class ApiError extends Error {
-  readonly status: number
-
-  constructor(status: number) {
-    super(`API answered ${status}`)
-    this.status = status
-  }
-}
-
-async function request<T>(path: string, init: RequestInit): Promise<T> {
-  const response = await fetch(`/api${path}`, init)
-  if (!response.ok) throw new ApiError(response.status)
-  return response.json() as Promise<T>
-}
-
-function postJson<T>(path: string, body: unknown) {
-  return request<T>(path, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
-  })
-}
+import { ApiError, request } from './http'
+import * as session from './session'
 
 export function createUser(user: { name: string; email: string; password: string }) {
-  return postJson('/users', user)
+  return request('/users', { method: 'POST', body: user })
 }
 
-/** Signs in, keeps the token (beyond the browser session only if `remember`) and returns the user. */
-export async function signIn(email: string, password: string, remember = false) {
-  const { accessToken } = await postJson<{ accessToken: string }>('/auth/tokens', {
-    email,
-    password,
+/** Signs in with an email or a username, keeps the token and returns the user. */
+export async function signIn(identifier: string, password: string, remember = false) {
+  const key = identifier.includes('@') ? 'email' : 'username'
+  const { accessToken } = await request<{ accessToken: string }>('/auth/tokens', {
+    method: 'POST',
+    body: { [key]: identifier, password },
   })
-  const user = await request<{ name: string }>('/users/me', {
-    headers: { Authorization: `Bearer ${accessToken}` },
-  })
-  localStorage.removeItem('accessToken')
-  sessionStorage.removeItem('accessToken')
-  ;(remember ? localStorage : sessionStorage).setItem('accessToken', accessToken)
+  const user = await request<{ name: string }>('/users/me', { token: accessToken })
+  session.save(accessToken, remember)
   return user
 }
 

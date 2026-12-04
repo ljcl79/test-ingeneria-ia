@@ -22,12 +22,12 @@ function Action({ icon, label, count, pressed, onClick }: ActionProps) {
   return (
     <button
       type="button"
-      aria-label={`${label} (${count})`}
       aria-pressed={pressed}
       onClick={onClick}
       className={`flex min-w-6 flex-col items-center gap-1 rounded px-1 text-caption transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${pressed ? 'bg-field-border font-bold text-accent' : 'text-muted hover:text-ink'}`}
     >
       <Icon name={icon} size={16} />
+      <span className="sr-only">{label}</span>{' '}
       {count}
     </button>
   )

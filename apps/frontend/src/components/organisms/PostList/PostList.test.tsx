@@ -21,7 +21,7 @@ describe('PostList', () => {
     expect(screen.getAllByRole('article')).toHaveLength(2)
     const card = screen.getByRole('article', { name: 'Panel' })
     expect(within(card).getByRole('status')).toHaveTextContent('Enlace copiado')
-    await userEvent.click(within(card).getByRole('button', { name: 'Comentar (1)' }))
+    await userEvent.click(within(card).getByRole('button', { name: 'Comentar 1' }))
     expect(onComment).toHaveBeenCalledWith(second)
   })
 })

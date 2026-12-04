@@ -11,22 +11,28 @@ const providers: SocialProvider[] = [
   { id: 'google', name: 'Google', iconSrc: '/google.svg' },
 ]
 
+const goToFeed = () => location.assign('/')
+
 type RegisterPageProps = {
   onSocialLogin?: (providerId: string) => void
+  /** What to do once signed in. */
+  onSuccess?: () => void
 }
 
-export function RegisterPage({ onSocialLogin = () => {} }: RegisterPageProps) {
+export function RegisterPage({
+  onSocialLogin = () => {},
+  onSuccess = goToFeed,
+}: RegisterPageProps) {
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState<string>()
-  const [userName, setUserName] = useState<string>()
 
   async function handleRegister(values: RegisterValues) {
     setSubmitting(true)
     setError(undefined)
     try {
       await createUser(values)
-      const user = await signIn(values.email, values.password)
-      setUserName(user.name)
+      await signIn(values.email, values.password)
+      onSuccess()
     } catch (failure) {
       setError(
         errorMessage(failure, {
@@ -53,11 +59,6 @@ export function RegisterPage({ onSocialLogin = () => {} }: RegisterPageProps) {
     >
       <RegisterForm onSubmit={handleRegister} submitting={submitting} error={error} />
 
-      {/* Always mounted, so screen readers announce the text when it appears. */}
-      <p role="status" className="text-body-sm text-accent empty:sr-only">
-        {userName && `Cuenta creada. ¡Hola, ${userName}!`}
-      </p>
-
       <SocialLogin
         compact
         label="o regístrate con otras cuentas"
@@ -67,7 +68,7 @@ export function RegisterPage({ onSocialLogin = () => {} }: RegisterPageProps) {
 
       <p className="flex flex-col items-center gap-1 text-body-sm text-muted">
         ¿Ya tienes cuenta?
-        <TextLink href="/" variant="accent">
+        <TextLink href="/login" variant="accent">
           ¡Inicia sesión!
           <Icon name="log-in" size={16} />
         </TextLink>

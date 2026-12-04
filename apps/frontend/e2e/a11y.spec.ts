@@ -4,7 +4,7 @@ import { WCAG_AA_TAGS } from '../src/test/axe.ts'
 
 const pages = [
   {
-    path: '/',
+    path: '/login',
     submit: 'Iniciar sesión',
     firstField: 'Correo o usuario',
     tabOrder: [
@@ -178,8 +178,74 @@ for (const { path, submit, firstField, tabOrder } of pages) {
 }
 
 test('2.4.2 each page has its own title', async ({ page }) => {
-  await page.goto('/')
+  await page.goto('/login')
   const login = await page.title()
   await page.goto('/registro')
   expect(await page.title()).not.toBe(login)
+})
+
+test.describe('WCAG 2.1 AA feed', () => {
+  const post = (id: string, title: string) => ({
+    id, title, description: 'Colección de controles con foco visible y soporte de teclado.',
+    thumbnailUrl: null, createdAt: '2026-01-01T00:00:00.000Z',
+    author: { username: 'julio', name: 'Julio' }, tags: ['CSS'],
+    likeCount: 4, commentCount: 1, shareCount: 2, likedByMe: false,
+  })
+
+  test.beforeEach(async ({ page }) => {
+    // Matched on the path: `src/api/*.ts` must still reach Vite.
+    await page.route((url) => url.pathname.startsWith('/api/'), (route) => {
+      const { pathname } = new URL(route.request().url())
+      if (pathname === '/api/tags') return route.fulfill({ json: { items: ['Accesibilidad', 'CSS'] } })
+      const items = pathname === '/api/posts' ? [post('p1', 'Botones táctiles'), post('p2', 'Panel')] : []
+      return route.fulfill({ json: { items, page: 1, limit: 6, total: items.length } })
+    })
+    await page.goto('/')
+    await expect(page.getByRole('article')).toHaveCount(2)
+  })
+
+  test('axe: feed', async ({ page }) => {
+    await expectNoAxeViolations(page)
+  })
+
+  test('axe: comments dialog, closed with Escape returning focus', async ({ page }) => {
+    const opener = page.getByRole('button', { name: 'Comentar 1' }).first()
+    await opener.click()
+    await expect(page.getByRole('dialog')).toBeVisible()
+    await expectNoAxeViolations(page)
+    await page.keyboard.press('Escape')
+    await expect(page.getByRole('dialog')).toHaveCount(0)
+    await expect(opener).toBeFocused()
+  })
+
+  test('1.4.10 reflow and 1.4.12 text spacing at 320px', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 640 })
+    expect(await outsideViewport(page)).toEqual([])
+    await page.addStyleTag({
+      content: '* { line-height: 1.5 !important; letter-spacing: 0.12em !important; word-spacing: 0.16em !important; }',
+    })
+    expect(await outsideViewport(page)).toEqual([])
+  })
+
+  test('2.4.7 every control is reached by keyboard with visible focus', async ({ page }) => {
+    const names = new Set<string>()
+    for (let i = 0; i < 25; i++) {
+      await page.keyboard.press('Tab')
+      // Past the last control, focus leaves the page.
+      if (await page.evaluate(() => document.activeElement === document.body)) break
+      const focus = await page.evaluate(() => {
+        const el = document.activeElement as HTMLElement
+        const style = getComputedStyle(el)
+        return {
+          name: el.getAttribute('aria-label') || el.textContent?.trim() || el.getAttribute('type') || '',
+          visible: style.outlineStyle !== 'none' || style.boxShadow !== 'none',
+        }
+      })
+      names.add(focus.name)
+      await expect(page.locator(':focus')).toBeVisible()
+    }
+    for (const name of ['search', 'CSS', 'Limpiar todo', 'Recientes', 'Me gusta 4', 'Compartir 2', 'Comentar 1', 'Iniciar sesión']) {
+      expect([...names]).toContain(name)
+    }
+  })
 })

@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { stubFetch } from '../../../test/fetch'
@@ -18,14 +18,26 @@ describe('LoginPage', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Iniciar sesión' }))
   }
 
-  it('signs in against the API and greets the user', async () => {
+  it('signs in by username when there is no @', async () => {
     const fetchMock = stubFetch([201, { accessToken: 'abc' }], [200, { name: 'Ana' }])
-    render(<LoginPage />)
+    render(<LoginPage onSuccess={() => {}} />)
+    await signIn('usuario123')
+
+    expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toEqual({
+      username: 'usuario123',
+      password: 'secret123',
+    })
+  })
+
+  it('signs in against the API and moves on', async () => {
+    const fetchMock = stubFetch([201, { accessToken: 'abc' }], [200, { name: 'Ana' }])
+    const onSuccess = vi.fn()
+    render(<LoginPage onSuccess={onSuccess} />)
 
     expect(screen.getByRole('heading', { name: 'Iniciar sesión' })).toBeInTheDocument()
     await signIn()
 
-    expect(await screen.findByText('Sesión iniciada. ¡Hola, Ana!')).toBeInTheDocument()
+    await waitFor(() => expect(onSuccess).toHaveBeenCalledOnce())
     const [[tokenUrl, tokenInit], [meUrl, meInit]] = fetchMock.mock.calls
     expect(tokenUrl).toBe('/api/auth/tokens')
     expect(JSON.parse(tokenInit.body)).toEqual({ email: 'ana@x.com', password: 'secret123' })
@@ -37,16 +49,17 @@ describe('LoginPage', () => {
 
   it('keeps the session across visits when asked to remember it', async () => {
     stubFetch([201, { accessToken: 'abc' }], [200, { name: 'Ana' }])
-    render(<LoginPage />)
+    const onSuccess = vi.fn()
+    render(<LoginPage onSuccess={onSuccess} />)
     await signIn('ana@x.com', { remember: true })
 
-    await screen.findByText('Sesión iniciada. ¡Hola, Ana!')
+    await waitFor(() => expect(onSuccess).toHaveBeenCalledOnce())
     expect(localStorage.getItem('accessToken')).toBe('abc')
   })
 
   it.each([
-    [401, 'Correo o contraseña incorrectos.'],
-    [400, 'Correo o contraseña incorrectos.'],
+    [401, 'Usuario o contraseña incorrectos.'],
+    [400, 'Usuario o contraseña incorrectos.'],
     [500, 'No pudimos completar la solicitud. Inténtalo de nuevo.'],
   ])('explains a %i answer', async (status, message) => {
     stubFetch([status])

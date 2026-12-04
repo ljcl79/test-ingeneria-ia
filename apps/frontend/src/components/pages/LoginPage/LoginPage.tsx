@@ -11,24 +11,29 @@ const providers: SocialProvider[] = [
   { id: 'google', name: 'Google', iconSrc: '/google.svg' },
 ]
 
+const goToFeed = () => location.assign('/')
+
 type LoginPageProps = {
   onSocialLogin?: (providerId: string) => void
+  /** What to do once signed in. */
+  onSuccess?: () => void
 }
 
-export function LoginPage({ onSocialLogin = () => {} }: LoginPageProps) {
+export function LoginPage({
+  onSocialLogin = () => {},
+  onSuccess = goToFeed,
+}: LoginPageProps) {
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState<string>()
-  const [userName, setUserName] = useState<string>()
 
   async function handleLogin({ identifier, password, remember }: LoginValues) {
     setSubmitting(true)
     setError(undefined)
-    setUserName(undefined)
     try {
-      const user = await signIn(identifier.trim(), password, remember)
-      setUserName(user.name)
+      await signIn(identifier.trim(), password, remember)
+      onSuccess()
     } catch (failure) {
-      const rejected = 'Correo o contraseña incorrectos.'
+      const rejected = 'Usuario o contraseña incorrectos.'
       setError(errorMessage(failure, { 400: rejected, 401: rejected }))
     } finally {
       setSubmitting(false)
@@ -52,11 +57,6 @@ export function LoginPage({ onSocialLogin = () => {} }: LoginPageProps) {
         error={error}
         forgotPasswordHref="/recuperar-contrasena"
       />
-
-      {/* Always mounted, so screen readers announce the text when it appears. */}
-      <p role="status" className="text-body-sm text-accent empty:sr-only">
-        {userName && `Sesión iniciada. ¡Hola, ${userName}!`}
-      </p>
 
       <SocialLogin
         label="o continúa con otras cuentas"

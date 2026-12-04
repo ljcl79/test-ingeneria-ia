@@ -13,7 +13,7 @@ describe('PostCard', () => {
     expect(screen.getByText('Controles con foco visible.')).toBeInTheDocument()
     expect(screen.getByText('@julio')).toBeInTheDocument()
     expect(screen.getByRole('status')).toHaveTextContent('Enlace copiado')
-    await userEvent.click(screen.getByRole('button', { name: 'Me gusta (4)' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Me gusta 4' }))
     expect(handlers.onLike).toHaveBeenCalledOnce()
   })
 })
