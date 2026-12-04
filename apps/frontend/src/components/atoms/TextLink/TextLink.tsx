@@ -1,24 +1,25 @@
+import { cva, type VariantProps } from 'class-variance-authority'
 import type { AnchorHTMLAttributes } from 'react'
 
-type TextLinkVariant = 'subtle' | 'accent'
+const textLink = cva(
+  'inline-flex items-center gap-1 rounded transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent',
+  {
+    variants: {
+      variant: {
+        subtle: 'text-label text-muted underline underline-offset-2 hover:text-ink',
+        accent: 'text-action text-accent hover:underline',
+      },
+    },
+    defaultVariants: { variant: 'subtle' },
+  },
+)
 
-type TextLinkProps = AnchorHTMLAttributes<HTMLAnchorElement> & {
-  variant?: TextLinkVariant
-}
+type TextLinkProps = AnchorHTMLAttributes<HTMLAnchorElement> & VariantProps<typeof textLink>
 
-const variants: Record<TextLinkVariant, string> = {
-  subtle: 'text-label text-muted underline underline-offset-2 hover:text-ink',
-  accent: 'text-action text-accent hover:underline',
-}
-
-export function TextLink({
-  variant = 'subtle',
-  className = '',
-  ...props
-}: TextLinkProps) {
+export function TextLink({ variant, className, ...props }: TextLinkProps) {
   return (
     <a
-      className={`inline-flex items-center gap-1 rounded transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${variants[variant]} ${className}`}
+      className={textLink({ variant, className })}
       {...props}
     />
   )
