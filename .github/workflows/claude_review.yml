@@ -4,10 +4,6 @@ on:
   pull_request:
     branches:
       - main
-  pull_request_review_comment:
-    types: [created]
-  issue_comment:
-    types: [created]
 
 jobs:
   claude-review:
@@ -28,7 +24,10 @@ jobs:
         uses: anthropics/claude-code-action@v1
         with:
           anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
-          direct_prompt: |
+          prompt: |
+            REPO: ${{ github.repository }}
+            PR NUMBER: ${{ github.event.pull_request.number }}
+
             Haz una revisión completa de este Pull Request. Analiza:
 
             - Calidad y claridad del código
@@ -39,3 +38,5 @@ jobs:
             - Rendimiento y buenas prácticas de React/NestJS
 
             Deja comentarios en línea en los puntos relevantes y un resumen general al final.
+          claude_args: |
+            --allowedTools "mcp__github_inline_comment__create_inline_comment,Bash(gh pr comment:*),Bash(gh pr diff:*),Bash(gh pr view:*)"
