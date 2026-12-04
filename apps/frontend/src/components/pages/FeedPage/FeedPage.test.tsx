@@ -206,6 +206,26 @@ describe('FeedPage', () => {
     expect(screen.getByRole('button', { name: 'Comentar 2' })).toBeInTheDocument()
   })
 
+  it('keeps the typed comment when the session expires while sending it', async () => {
+    signedIn()
+    stubApi({
+      'GET /posts': () => [200, page()],
+      'POST /posts/p1/comments': () => [401],
+    })
+    render(<FeedPage />)
+    await userEvent.click(within(await card()).getByRole('button', { name: 'Comentar 1' }))
+    const dialog = await screen.findByRole('dialog')
+    await userEvent.type(within(dialog).getByRole('textbox'), 'texto largo')
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Comentar' }))
+
+    expect(await within(dialog).findByRole('alert')).toHaveTextContent('Tu sesión venció')
+    const draft = within(dialog).getByRole('textbox', { name: 'Tu comentario sin enviar' })
+    expect(draft).toHaveValue('texto largo')
+    expect(draft).toHaveAttribute('readonly')
+    expect(draft).toHaveFocus()
+    expect(within(dialog).getByRole('link', { name: 'Inicia sesión' })).toBeInTheDocument()
+  })
+
   it('signs out', async () => {
     signedIn()
     stubApi({ 'GET /posts': () => [200, page()] })

@@ -25,6 +25,13 @@ export function CommentsDialog(props: CommentsDialogProps) {
   const [missing, setMissing] = useState(false)
   const [sending, setSending] = useState(false)
   const id = useId()
+  // Signed out with text still typed: the session expired while writing.
+  const unsent = !props.signedIn && body.trim() !== ''
+  const draft = useRef<HTMLTextAreaElement>(null)
+
+  useEffect(() => {
+    if (unsent) draft.current?.focus()
+  }, [unsent])
 
   useEffect(() => {
     if (!dialog.current?.open) dialog.current?.showModal()
@@ -115,7 +122,19 @@ export function CommentsDialog(props: CommentsDialogProps) {
               Comentar
             </Button>
           </form>
-        ) : (
+        ) : null}
+        {unsent && (
+          <div className="flex flex-col gap-2">
+            <p role="alert" className="text-body-sm text-danger">
+              Tu sesión venció. Copia tu comentario antes de volver a entrar.
+            </p>
+            <label htmlFor={`${id}-draft`} className="text-label">
+              Tu comentario sin enviar
+            </label>
+            <Textarea ref={draft} id={`${id}-draft`} readOnly rows={3} value={body} />
+          </div>
+        )}
+        {!props.signedIn && (
           <p className="flex flex-wrap items-center gap-1 text-body-sm text-muted">
             <TextLink href="/login" variant="accent">
               Inicia sesión
