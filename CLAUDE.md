@@ -35,7 +35,7 @@ New app scripts that should be reachable from the root need a `frontend:*` / `ba
 
 ## Architecture
 
-The two apps are independent and not yet connected: the backend has no CORS setup or global route prefix, and Vite has no dev proxy. They share no code or packages.
+The frontend calls the backend through the Vite proxy: `/api/*` goes to `http://localhost:3000/*` (prefix stripped; `BACKEND_URL` changes the target), so the backend needs no CORS setup or global route prefix. Requests live in `apps/frontend/src/api/` and are made from pages. The apps share no code or packages.
 
 The backend has user registration (`POST /users`), sign-in (`POST /auth/tokens`, JWT) and the signed-in user (`GET /users/me`), in the `users/` and `auth/` modules. Swagger UI is at `/docs` (JSON at `/docs-json`), outside production only.
 
@@ -43,7 +43,7 @@ Users are stored in SQLite through TypeORM (`better-sqlite3`). The file is `DATA
 
 `@nestjs/authentication` registers a global guard: every route needs a bearer token unless marked `@Public()`. `JWT_SECRET` (32 bytes or more) signs tokens; it is required in production and has a development fallback. App-wide setup (validation pipe, Swagger) goes in `src/setup.ts`, which the e2e tests share. Request bodies are validated with Zod through `@Body({ schema })`.
 
-The frontend has the login (`/`) and sign-up (`/registro`) pages; `App.tsx` picks one by `window.location.pathname` (no router yet). Neither calls the backend.
+The frontend has the login (`/`) and sign-up (`/registro`) pages; `App.tsx` picks one by `window.location.pathname` (no router yet). Both call the backend; the access token is kept in `sessionStorage`, or `localStorage` with "Recordarme".
 
 ### Frontend
 
