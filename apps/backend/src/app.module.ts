@@ -1,10 +1,25 @@
+import { AuthenticationModule } from '@nestjs/authentication';
 import { Module } from '@nestjs/common';
-import { AppController } from './app.controller.js';
-import { AppService } from './app.service.js';
+import { TypeOrmModule } from '@nestjs/typeorm';
+import { AuthModule } from './auth/auth.module.js';
+import { jwtSecret } from './auth/jwt-secret.js';
+import { databaseOptions } from './database/database.options.js';
+import { UsersModule } from './users/users.module.js';
 
 @Module({
-  imports: [],
-  controllers: [AppController],
-  providers: [AppService],
+  imports: [
+    TypeOrmModule.forRootAsync({
+      useFactory: () => ({ ...databaseOptions(), autoLoadEntities: true }),
+    }),
+    // Registers a global guard: every route needs a token unless marked @Public().
+    AuthenticationModule.forRootAsync({
+      useFactory: () => ({
+        accessToken: { key: jwtSecret(), issuer: 'alura-2401-api', ttl: '1h' },
+        refreshToken: false,
+      }),
+    }),
+    UsersModule,
+    AuthModule,
+  ],
 })
 export class AppModule {}
