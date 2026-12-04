@@ -18,7 +18,7 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: 'pnpm exec vite --port 4180 --strictPort',
+    command: 'pnpm exec vite --port 4180 --strictPort --bypass-lock',
     url,
     reuseExistingServer: false,
   },

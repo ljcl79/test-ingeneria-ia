@@ -19,6 +19,8 @@ type LoginFormProps = {
   onSubmit: (values: LoginValues) => void
   forgotPasswordHref: string
   submitting?: boolean
+  /** Why the last submission failed. */
+  error?: string
 }
 
 function validate({ identifier, password }: LoginValues): LoginErrors {
@@ -32,6 +34,7 @@ export function LoginForm({
   onSubmit,
   forgotPasswordHref,
   submitting = false,
+  error,
 }: LoginFormProps) {
   const [errors, setErrors] = useState<LoginErrors>({})
 
@@ -77,6 +80,12 @@ export function LoginForm({
         <Checkbox name="remember" label="Recordarme" />
         <TextLink href={forgotPasswordHref}>Olvidé mi contraseña</TextLink>
       </div>
+
+      {error && (
+        <p role="alert" className="text-body-sm text-danger">
+          {error}
+        </p>
+      )}
 
       <Button type="submit" fullWidth disabled={submitting}>
         Iniciar sesión

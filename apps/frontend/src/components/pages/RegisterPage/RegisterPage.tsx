@@ -1,3 +1,5 @@
+import { useState } from 'react'
+import { createUser, errorMessage, signIn } from '../../../api/auth'
 import { Icon } from '../../atoms/Icon/Icon'
 import { TextLink } from '../../atoms/TextLink/TextLink'
 import { RegisterForm, type RegisterValues } from '../../organisms/RegisterForm/RegisterForm'
@@ -10,15 +12,33 @@ const providers: SocialProvider[] = [
 ]
 
 type RegisterPageProps = {
-  // The backend has no auth endpoints yet; these hooks are where the requests will go.
-  onRegister?: (values: RegisterValues) => void
   onSocialLogin?: (providerId: string) => void
 }
 
-export function RegisterPage({
-  onRegister = () => {},
-  onSocialLogin = () => {},
-}: RegisterPageProps) {
+export function RegisterPage({ onSocialLogin = () => {} }: RegisterPageProps) {
+  const [submitting, setSubmitting] = useState(false)
+  const [error, setError] = useState<string>()
+  const [userName, setUserName] = useState<string>()
+
+  async function handleRegister(values: RegisterValues) {
+    setSubmitting(true)
+    setError(undefined)
+    try {
+      await createUser(values)
+      const user = await signIn(values.email, values.password)
+      setUserName(user.name)
+    } catch (failure) {
+      setError(
+        errorMessage(failure, {
+          400: 'Revisa los datos ingresados.',
+          409: 'Ese correo ya está registrado.',
+        }),
+      )
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
   return (
     <AuthTemplate
       banner={{
@@ -31,7 +51,12 @@ export function RegisterPage({
       subtitle="¡Únete a CodeConnect! Completa tus datos."
       density="compact"
     >
-      <RegisterForm onSubmit={onRegister} />
+      <RegisterForm onSubmit={handleRegister} submitting={submitting} error={error} />
+
+      {/* Always mounted, so screen readers announce the text when it appears. */}
+      <p role="status" className="text-body-sm text-accent empty:sr-only">
+        {userName && `Cuenta creada. ¡Hola, ${userName}!`}
+      </p>
 
       <SocialLogin
         compact

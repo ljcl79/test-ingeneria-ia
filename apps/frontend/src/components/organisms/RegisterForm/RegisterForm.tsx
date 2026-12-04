@@ -16,6 +16,8 @@ type RegisterErrors = Partial<Record<'name' | 'email' | 'password' | 'confirmPas
 type RegisterFormProps = {
   onSubmit: (values: RegisterValues) => void
   submitting?: boolean
+  /** Why the last submission failed. */
+  error?: string
 }
 
 export const MIN_PASSWORD_LENGTH = 8
@@ -37,7 +39,7 @@ function validate(values: RegisterValues & { confirmPassword: string }): Registe
   return errors
 }
 
-export function RegisterForm({ onSubmit, submitting = false }: RegisterFormProps) {
+export function RegisterForm({ onSubmit, submitting = false, error }: RegisterFormProps) {
   const [errors, setErrors] = useState<RegisterErrors>({})
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -106,6 +108,12 @@ export function RegisterForm({ onSubmit, submitting = false }: RegisterFormProps
           error={errors.confirmPassword}
         />
       </div>
+
+      {error && (
+        <p role="alert" className="text-body-sm text-danger">
+          {error}
+        </p>
+      )}
 
       <Button type="submit" fullWidth disabled={submitting} className="mt-1">
         Crear cuenta

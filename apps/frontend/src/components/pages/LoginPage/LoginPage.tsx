@@ -1,3 +1,5 @@
+import { useState } from 'react'
+import { errorMessage, signIn } from '../../../api/auth'
 import { Icon } from '../../atoms/Icon/Icon'
 import { TextLink } from '../../atoms/TextLink/TextLink'
 import { LoginForm, type LoginValues } from '../../organisms/LoginForm/LoginForm'
@@ -10,12 +12,29 @@ const providers: SocialProvider[] = [
 ]
 
 type LoginPageProps = {
-  // The backend has no auth endpoints yet; these hooks are where the requests will go.
-  onLogin?: (values: LoginValues) => void
   onSocialLogin?: (providerId: string) => void
 }
 
-export function LoginPage({ onLogin = () => {}, onSocialLogin = () => {} }: LoginPageProps) {
+export function LoginPage({ onSocialLogin = () => {} }: LoginPageProps) {
+  const [submitting, setSubmitting] = useState(false)
+  const [error, setError] = useState<string>()
+  const [userName, setUserName] = useState<string>()
+
+  async function handleLogin({ identifier, password, remember }: LoginValues) {
+    setSubmitting(true)
+    setError(undefined)
+    setUserName(undefined)
+    try {
+      const user = await signIn(identifier.trim(), password, remember)
+      setUserName(user.name)
+    } catch (failure) {
+      const rejected = 'Correo o contraseña incorrectos.'
+      setError(errorMessage(failure, { 400: rejected, 401: rejected }))
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
   return (
     <AuthTemplate
       banner={{
@@ -27,7 +46,17 @@ export function LoginPage({ onLogin = () => {}, onSocialLogin = () => {} }: Logi
       title="Iniciar sesión"
       subtitle="¡Bienvenido! Inicia sesión en tu cuenta."
     >
-      <LoginForm onSubmit={onLogin} forgotPasswordHref="/recuperar-contrasena" />
+      <LoginForm
+        onSubmit={handleLogin}
+        submitting={submitting}
+        error={error}
+        forgotPasswordHref="/recuperar-contrasena"
+      />
+
+      {/* Always mounted, so screen readers announce the text when it appears. */}
+      <p role="status" className="text-body-sm text-accent empty:sr-only">
+        {userName && `Sesión iniciada. ¡Hola, ${userName}!`}
+      </p>
 
       <SocialLogin
         label="o continúa con otras cuentas"
