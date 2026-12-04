@@ -19,6 +19,7 @@
 
     "backend:dev": "pnpm --filter backend run dev",
     "backend:build": "pnpm --filter backend run build",
+    "backend:seed": "pnpm --filter backend run seed",
     "backend:start": "pnpm --filter backend run start",
     "backend:start:debug": "pnpm --filter backend run start:debug",
     "backend:start:prod": "pnpm --filter backend run start:prod",
