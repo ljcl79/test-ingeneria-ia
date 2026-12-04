@@ -52,3 +52,17 @@ export interface PostResponse {
   likedByMe: boolean;
   _links: { likes: Link; comments: Link; shares: Link };
 }
+
+export const createCommentSchema = z.strictObject({
+  body: z.string().trim().min(1).max(500),
+});
+
+export type CreateCommentDto = z.infer<typeof createCommentSchema>;
+
+export interface CommentResponse {
+  id: string;
+  body: string;
+  createdAt: string;
+  author: Author;
+  _links: { self: Link };
+}

@@ -1,6 +1,10 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { CommentEntity } from './comment.entity.js';
+import { CommentsController } from './comments.controller.js';
+import { InteractionsService } from './interactions.service.js';
+import { LikesController } from './likes.controller.js';
+import { SharesController } from './shares.controller.js';
 import { LikeEntity } from './like.entity.js';
 import { PostTagEntity } from './post-tag.entity.js';
 import { PostEntity } from './post.entity.js';
@@ -18,7 +22,12 @@ import { TagEntity } from './tag.entity.js';
       CommentEntity,
     ]),
   ],
-  controllers: [PostsController],
-  providers: [PostsService],
+  controllers: [
+    PostsController,
+    LikesController,
+    CommentsController,
+    SharesController,
+  ],
+  providers: [PostsService, InteractionsService],
 })
 export class PostsModule {}

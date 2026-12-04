@@ -200,4 +200,94 @@ describe('Posts (e2e)', () => {
 
     expect(res.body.items).toEqual(['CSS', 'React']);
   });
+
+  it('likes and unlikes a post idempotently', async () => {
+    const ana = await signUp('ana');
+    await addPost('p1', ana.id);
+    const like = () =>
+      http().put('/posts/p1/likes/me').set('Authorization', ana.auth);
+    const likeCount = async () =>
+      (await http().get('/posts')).body.items[0].likeCount as number;
+
+    await like().expect(204);
+    await like().expect(204);
+    expect(await likeCount()).toBe(1);
+
+    const unlike = () =>
+      http().delete('/posts/p1/likes/me').set('Authorization', ana.auth);
+    await unlike().expect(204);
+    await unlike().expect(204);
+    expect(await likeCount()).toBe(0);
+  });
+
+  it('creates a comment that anyone can read, oldest first', async () => {
+    const ana = await signUp('ana');
+    await addPost('p1', ana.id);
+    const comment = (body: string) =>
+      http()
+        .post('/posts/p1/comments')
+        .set('Authorization', ana.auth)
+        .send({ body });
+
+    const first = await comment('  primero  ').expect(201);
+    await comment('segundo').expect(201);
+
+    expect(first.headers.location).toBe(`/posts/p1/comments/${first.body.id}`);
+    expect(first.body).toMatchObject({
+      body: 'primero',
+      author: { username: 'ana' },
+    });
+    const list = await http().get('/posts/p1/comments').expect(200);
+    expect(list.body.items.map((c: { body: string }) => c.body)).toEqual([
+      'primero',
+      'segundo',
+    ]);
+    await http().get(first.headers.location!).expect(200);
+  });
+
+  it('lets anonymous visitors share but not like or comment', async () => {
+    const ana = await signUp('ana');
+    await addPost('p1', ana.id);
+
+    await http().put('/posts/p1/likes/me').expect(401);
+    await http().delete('/posts/p1/likes/me').expect(401);
+    await http().post('/posts/p1/comments').send({ body: 'x' }).expect(401);
+    await http().get('/posts/p1/comments').expect(200);
+    const share = await http().post('/posts/p1/shares').expect(201);
+    expect(share.body.shareCount).toBe(1);
+  });
+
+  it.each(['   ', 'a'.repeat(501)])('refuses the comment %j', async (body) => {
+    const ana = await signUp('ana');
+    await addPost('p1', ana.id);
+    await http()
+      .post('/posts/p1/comments')
+      .set('Authorization', ana.auth)
+      .send({ body })
+      .expect(400);
+  });
+
+  it('answers 404 for a missing post or a comment of another post', async () => {
+    const ana = await signUp('ana');
+    await addPost('p1', ana.id);
+    await addPost('p2', ana.id);
+    const auth = { Authorization: ana.auth };
+
+    await http().put('/posts/nope/likes/me').set(auth).expect(404);
+    await http().delete('/posts/nope/likes/me').set(auth).expect(404);
+    await http().get('/posts/nope/comments').expect(404);
+    await http().get('/posts/nope/comments/c1').expect(404);
+    await http()
+      .post('/posts/nope/comments')
+      .set(auth)
+      .send({ body: 'x' })
+      .expect(404);
+    await http().post('/posts/nope/shares').expect(404);
+
+    const { body } = await http()
+      .post('/posts/p1/comments')
+      .set(auth)
+      .send({ body: 'x' });
+    await http().get(`/posts/p2/comments/${body.id}`).expect(404);
+  });
 });
