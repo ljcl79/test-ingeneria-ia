@@ -36,12 +36,13 @@ export class TokensController {
   @ApiOperation({ summary: 'Sign in: create a JWT access token' })
   @ApiCreatedResponse({ schema: toOpenApiSchema(tokenResponseSchema) })
   @ApiBadRequestResponse({ description: 'Invalid body' })
-  @ApiUnauthorizedResponse({ description: 'Invalid email or password' })
+  @ApiUnauthorizedResponse({ description: 'Invalid credentials' })
   async create(
     @Body({ schema: createTokenSchema }) body: CreateTokenDto,
   ): Promise<TokenResponse> {
     const user = await this.credentialsService.verify(
-      body.email,
+      // The schema guarantees exactly one of the two.
+      (body.email ?? body.username)!,
       body.password,
     );
     if (!user) {

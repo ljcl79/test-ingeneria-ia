@@ -69,6 +69,26 @@ describe('Auth (e2e)', () => {
     expect(me.body).toMatchObject({ name: 'Ana', email: 'ana@x.com' });
   });
 
+  it('signs in by username', async () => {
+    await http().post('/users').send(user).expect(201);
+    const token = await http()
+      .post('/auth/tokens')
+      .send({ username: 'ANA', password: user.password })
+      .expect(201);
+    const me = await http()
+      .get('/users/me')
+      .set('Authorization', `Bearer ${token.body.accessToken}`)
+      .expect(200);
+    expect(me.body.username).toBe('ana');
+  });
+
+  it.each([{ ...credentials, username: 'ana' }, { password: user.password }])(
+    'POST /auth/tokens needs exactly one identifier: %o',
+    async (body) => {
+      await http().post('/auth/tokens').send(body).expect(400);
+    },
+  );
+
   it('POST /auth/tokens answers 401 for a wrong password', async () => {
     await http().post('/users').send(user).expect(201);
     await http()

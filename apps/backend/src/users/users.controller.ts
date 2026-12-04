@@ -55,10 +55,17 @@ export class UsersController {
   }
 }
 
-function toResponse({ id, name, email, createdAt }: User): UserResponse {
+function toResponse({
+  id,
+  name,
+  username,
+  email,
+  createdAt,
+}: User): UserResponse {
   return {
     id,
     name,
+    username,
     email,
     createdAt,
     _links: {

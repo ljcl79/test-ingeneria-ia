@@ -16,6 +16,7 @@ const linkSchema = z.object({
 export const userResponseSchema = z.object({
   id: z.uuid(),
   name: z.string(),
+  username: z.string(),
   email: z.email(),
   createdAt: z.iso.datetime(),
   _links: z.object({ self: linkSchema, tokens: linkSchema }),

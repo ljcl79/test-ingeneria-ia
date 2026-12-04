@@ -12,6 +12,9 @@ export class UserEntity {
   @Column({ type: 'text', unique: true })
   email: string;
 
+  @Column({ type: 'text', unique: true })
+  username: string;
+
   @Column({ type: 'text' })
   passwordHash: string;
 

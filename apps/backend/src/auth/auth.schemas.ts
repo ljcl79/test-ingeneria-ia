@@ -1,9 +1,14 @@
 import { z } from 'zod';
 
-export const createTokenSchema = z.strictObject({
-  email: z.email().toLowerCase(),
-  password: z.string().min(1).max(128),
-});
+export const createTokenSchema = z
+  .strictObject({
+    email: z.email().toLowerCase().optional(),
+    username: z.string().trim().min(1).max(100).toLowerCase().optional(),
+    password: z.string().min(1).max(128),
+  })
+  .refine(({ email, username }) => !email !== !username, {
+    message: 'Send either email or username',
+  });
 
 export type CreateTokenDto = z.infer<typeof createTokenSchema>;
 

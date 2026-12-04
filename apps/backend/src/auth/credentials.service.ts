@@ -10,8 +10,8 @@ export class CredentialsService {
     private readonly passwordHasher: PasswordHasher,
   ) {}
 
-  async verify(email: string, password: string): Promise<User | null> {
-    const stored = await this.usersRepository.findCredentials(email);
+  async verify(identifier: string, password: string): Promise<User | null> {
+    const stored = await this.usersRepository.findCredentials(identifier);
     // With no hash, `verify` checks a dummy one so timing does not reveal accounts.
     const valid = await this.passwordHasher.verify(
       password,

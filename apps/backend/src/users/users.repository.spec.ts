@@ -34,6 +34,16 @@ describe('UsersRepository', () => {
     await expect(repository.findCredentials('nope@x.com')).resolves.toBeNull();
   });
 
+  it('numbers a username that is already taken and finds users by it', async () => {
+    await repository.create(newUser);
+    const second = await repository.create({ ...newUser, email: 'ana@b.com' });
+
+    expect(second?.username).toBe('ana2');
+    await expect(repository.findCredentials('ANA2')).resolves.toMatchObject({
+      user: { email: 'ana@b.com' },
+    });
+  });
+
   it('rejects a taken email', async () => {
     await repository.create(newUser);
 
