@@ -1,0 +1,41 @@
+name: Claude Code Review
+
+on:
+  pull_request:
+    branches:
+      - main
+  pull_request_review_comment:
+    types: [created]
+  issue_comment:
+    types: [created]
+
+jobs:
+  claude-review:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+      issues: write
+      id-token: write
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Claude Code Review
+        uses: anthropics/claude-code-action@v1
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          direct_prompt: |
+            Haz una revisión completa de este Pull Request. Analiza:
+
+            - Calidad y claridad del código
+            - Posibles bugs o problemas de lógica
+            - Seguridad (OWASP Top 10, inyecciones, XSS, etc.)
+            - Adherencia a las convenciones del proyecto (Atomic Design, REST, Conventional Commits)
+            - Cobertura de pruebas (todo componente debe tener su prueba coubicada)
+            - Rendimiento y buenas prácticas de React/NestJS
+
+            Deja comentarios en línea en los puntos relevantes y un resumen general al final.
