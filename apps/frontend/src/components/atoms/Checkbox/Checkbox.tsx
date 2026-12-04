@@ -8,12 +8,12 @@ type CheckboxProps = Omit<InputHTMLAttributes<HTMLInputElement>, 'type'> & {
 export function Checkbox({ label, className = '', ...props }: CheckboxProps) {
   return (
     <label
-      className={`inline-flex cursor-pointer items-center gap-2 text-muted ${className}`}
+      className={`inline-flex cursor-pointer items-center gap-2 text-body-sm text-muted ${className}`}
     >
-      <span className="relative inline-flex size-5 shrink-0">
+      <span className="relative inline-flex size-4.5 shrink-0">
         <input
           type="checkbox"
-          className="peer size-5 cursor-pointer appearance-none rounded border border-muted bg-transparent transition-colors checked:border-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          className="peer size-4.5 cursor-pointer appearance-none rounded border border-placeholder bg-field transition-colors checked:border-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           {...props}
         />
         <Icon

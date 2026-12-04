@@ -9,15 +9,11 @@ export function SocialButton({ name, iconSrc, onClick }: SocialButtonProps) {
     <button
       type="button"
       onClick={onClick}
-      className="group flex flex-col items-center gap-1 rounded-lg p-1 text-sm text-muted transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-accent"
+      className="group flex flex-col items-center gap-1 rounded-control p-1 text-caption text-muted transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-accent"
     >
-      <img
-        src={iconSrc}
-        alt=""
-        width={46}
-        height={46}
-        className="size-11 rounded-full transition-transform group-hover:scale-105"
-      />
+      <span className="flex size-11 items-center justify-center rounded-full border border-field-border bg-field transition-colors group-hover:border-muted">
+        <img src={iconSrc} alt="" width={20} height={20} className="size-5" />
+      </span>
       {name}
     </button>
   )

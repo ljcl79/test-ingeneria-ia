@@ -15,6 +15,15 @@ const paths = {
     </>
   ),
   check: <path d="m5 12 5 5 9-10" />,
+  // Filled glyph from the Figma file (16px grid, scaled to the 24px viewBox).
+  'log-in': (
+    <path
+      transform="scale(1.5)"
+      fill="currentColor"
+      stroke="none"
+      d="M8 14V12.6667H12.6667V3.33333H8V2H12.6667C13.0333 2 13.3472 2.13056 13.6083 2.39167C13.8694 2.65278 14 2.96667 14 3.33333V12.6667C14 13.0333 13.8694 13.3472 13.6083 13.6083C13.3472 13.8694 13.0333 14 12.6667 14H8ZM6.66667 11.3333L5.75 10.3667L7.45 8.66667H2V7.33333H7.45L5.75 5.63333L6.66667 4.66667L10 8L6.66667 11.3333Z"
+    />
+  ),
   'clipboard-add': (
     <>
       <path d="M9 4H7a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h4M15 4h2a2 2 0 0 1 2 2v5" />

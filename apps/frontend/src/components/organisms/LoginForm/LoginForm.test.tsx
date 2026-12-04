@@ -49,6 +49,15 @@ describe('LoginForm', () => {
     )
   })
 
+  it('marks fields as required and focuses the first invalid one', async () => {
+    setup()
+    expect(screen.getByLabelText('Correo o usuario')).toBeRequired()
+
+    await userEvent.click(screen.getByRole('button', { name: 'Iniciar sesión' }))
+
+    expect(screen.getByLabelText('Correo o usuario')).toHaveFocus()
+  })
+
   it('blocks a second submission while one is in progress', () => {
     setup({ submitting: true })
     expect(screen.getByRole('button', { name: 'Iniciar sesión' })).toBeDisabled()

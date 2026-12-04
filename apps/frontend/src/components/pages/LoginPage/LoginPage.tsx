@@ -5,8 +5,8 @@ import { SocialLogin, type SocialProvider } from '../../organisms/SocialLogin/So
 import { AuthTemplate } from '../../templates/AuthTemplate/AuthTemplate'
 
 const providers: SocialProvider[] = [
-  { id: 'github', name: 'GitHub', iconSrc: '/github.png' },
-  { id: 'google', name: 'Google', iconSrc: '/gmail.png' },
+  { id: 'github', name: 'GitHub', iconSrc: '/github.svg' },
+  { id: 'google', name: 'Google', iconSrc: '/google.svg' },
 ]
 
 type LoginPageProps = {
@@ -21,6 +21,8 @@ export function LoginPage({ onLogin = () => {}, onSocialLogin = () => {} }: Logi
       banner={{
         src: '/banner-login.png',
         alt: 'Mujer sonriente programando en su laptop en una oficina',
+        width: 463,
+        height: 636,
       }}
       title="Iniciar sesión"
       subtitle="¡Bienvenido! Inicia sesión en tu cuenta."
@@ -33,11 +35,11 @@ export function LoginPage({ onLogin = () => {}, onSocialLogin = () => {} }: Logi
         onSelect={onSocialLogin}
       />
 
-      <p className="flex flex-col items-center gap-1 text-muted">
+      <p className="flex flex-col items-center gap-1 text-body-sm text-muted">
         ¿Aún no tienes cuenta?
         <TextLink href="/registro" variant="accent">
           ¡Crea tu cuenta!
-          <Icon name="clipboard-add" size={18} />
+          <Icon name="clipboard-add" size={16} />
         </TextLink>
       </p>
     </AuthTemplate>

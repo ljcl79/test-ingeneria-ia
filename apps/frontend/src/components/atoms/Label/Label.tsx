@@ -5,6 +5,6 @@ export function Label({
   ...props
 }: LabelHTMLAttributes<HTMLLabelElement>) {
   return (
-    <label className={`text-sm font-medium text-ink ${className}`} {...props} />
+    <label className={`text-label text-ink ${className}`} {...props} />
   )
 }

@@ -4,8 +4,8 @@ import { describe, expect, it, vi } from 'vitest'
 import { SocialLogin } from './SocialLogin'
 
 const providers = [
-  { id: 'github', name: 'GitHub', iconSrc: '/github.png' },
-  { id: 'google', name: 'Google', iconSrc: '/gmail.png' },
+  { id: 'github', name: 'GitHub', iconSrc: '/github.svg' },
+  { id: 'google', name: 'Google', iconSrc: '/google.svg' },
 ]
 
 describe('SocialLogin', () => {

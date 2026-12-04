@@ -7,8 +7,8 @@ type TextLinkProps = AnchorHTMLAttributes<HTMLAnchorElement> & {
 }
 
 const variants: Record<TextLinkVariant, string> = {
-  subtle: 'text-sm text-muted underline underline-offset-2 hover:text-ink',
-  accent: 'font-semibold text-accent hover:underline',
+  subtle: 'text-label text-muted underline underline-offset-2 hover:text-ink',
+  accent: 'text-action text-accent hover:underline',
 }
 
 export function TextLink({
