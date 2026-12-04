@@ -11,11 +11,13 @@ type SocialLoginProps = {
   label: string
   providers: SocialProvider[]
   onSelect: (providerId: string) => void
+  /** Tighter spacing, matching the compact auth layout. */
+  compact?: boolean
 }
 
-export function SocialLogin({ label, providers, onSelect }: SocialLoginProps) {
+export function SocialLogin({ label, providers, onSelect, compact = false }: SocialLoginProps) {
   return (
-    <section aria-label={label} className="flex flex-col gap-6">
+    <section aria-label={label} className={`flex flex-col ${compact ? 'gap-6' : 'gap-8'}`}>
       <Divider label={label} />
       <ul className="flex justify-center gap-8">
         {providers.map((provider) => (

@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import { flushSync } from 'react-dom'
 import { Button } from '../../atoms/Button/Button'
 import { Checkbox } from '../../atoms/Checkbox/Checkbox'
 import { Icon } from '../../atoms/Icon/Icon'
@@ -18,6 +19,8 @@ type LoginFormProps = {
   onSubmit: (values: LoginValues) => void
   forgotPasswordHref: string
   submitting?: boolean
+  /** Why the last submission failed. */
+  error?: string
 }
 
 function validate({ identifier, password }: LoginValues): LoginErrors {
@@ -31,12 +34,14 @@ export function LoginForm({
   onSubmit,
   forgotPasswordHref,
   submitting = false,
+  error,
 }: LoginFormProps) {
   const [errors, setErrors] = useState<LoginErrors>({})
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    const data = new FormData(event.currentTarget)
+    const form = event.currentTarget
+    const data = new FormData(form)
     const values: LoginValues = {
       identifier: String(data.get('identifier') ?? ''),
       password: String(data.get('password') ?? ''),
@@ -44,13 +49,17 @@ export function LoginForm({
     }
 
     const found = validate(values)
-    setErrors(found)
-    if (Object.keys(found).length === 0) onSubmit(values)
+    // Render the messages first, so the focused field is announced with its error.
+    flushSync(() => setErrors(found))
+    const [firstInvalid] = Object.keys(found)
+    if (firstInvalid) form.querySelector<HTMLInputElement>(`[name="${firstInvalid}"]`)?.focus()
+    else onSubmit(values)
   }
 
   return (
-    <form noValidate onSubmit={handleSubmit} className="flex flex-col gap-5">
+    <form noValidate onSubmit={handleSubmit} className="flex flex-col gap-6">
       <FormField
+        required
         id="identifier"
         name="identifier"
         label="Correo o usuario"
@@ -59,6 +68,7 @@ export function LoginForm({
         error={errors.identifier}
       />
       <PasswordField
+        required
         id="password"
         name="password"
         label="Contraseña"
@@ -71,7 +81,13 @@ export function LoginForm({
         <TextLink href={forgotPasswordHref}>Olvidé mi contraseña</TextLink>
       </div>
 
-      <Button type="submit" fullWidth disabled={submitting} className="mt-2">
+      {error && (
+        <p role="alert" className="text-body-sm text-danger">
+          {error}
+        </p>
+      )}
+
+      <Button type="submit" fullWidth disabled={submitting}>
         Iniciar sesión
         <Icon name="arrow-right" size={18} />
       </Button>

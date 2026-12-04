@@ -6,7 +6,7 @@ import { SocialButton } from './SocialButton'
 describe('SocialButton', () => {
   it('is named after its provider and reacts to clicks', async () => {
     const onClick = vi.fn()
-    render(<SocialButton name="GitHub" iconSrc="/github.png" onClick={onClick} />)
+    render(<SocialButton name="GitHub" iconSrc="/github.svg" onClick={onClick} />)
 
     await userEvent.click(screen.getByRole('button', { name: 'GitHub' }))
 

@@ -19,5 +19,6 @@ describe('FormField', () => {
 
     expect(input).toBeInvalid()
     expect(input).toHaveAccessibleDescription('Campo obligatorio')
+    expect(screen.getByRole('alert')).toHaveTextContent('Campo obligatorio')
   })
 })

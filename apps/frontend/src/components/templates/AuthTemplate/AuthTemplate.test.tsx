@@ -6,7 +6,7 @@ describe('AuthTemplate', () => {
   it('shows the banner, the heading and the page content', () => {
     render(
       <AuthTemplate
-        banner={{ src: '/banner.png', alt: 'Persona programando' }}
+        banner={{ src: '/banner.png', alt: 'Persona programando', width: 463, height: 636 }}
         title="Título"
         subtitle="Subtítulo"
       >
@@ -20,6 +20,8 @@ describe('AuthTemplate', () => {
     )
     expect(screen.getByRole('heading', { level: 1, name: 'Título' })).toBeInTheDocument()
     expect(screen.getByText('Subtítulo')).toBeInTheDocument()
+    expect(document.title).toBe('Título | Code Connect')
     expect(screen.getByText('Contenido')).toBeInTheDocument()
+    expect(screen.getByRole('img', { name: 'CodeConnect' })).toBeInTheDocument()
   })
 })
