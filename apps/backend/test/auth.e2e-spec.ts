@@ -105,14 +105,18 @@ describe('Auth (e2e)', () => {
       .expect(401);
   });
 
-  it('documents the three endpoints', async () => {
+  it('documents the endpoints', async () => {
     const { body } = await http().get('/docs-json').expect(200);
 
-    expect(Object.keys(body.paths).sort()).toEqual([
-      '/auth/tokens',
-      '/users',
-      '/users/me',
-    ]);
+    expect(Object.keys(body.paths)).toEqual(
+      expect.arrayContaining([
+        '/auth/tokens',
+        '/users',
+        '/users/me',
+        '/posts',
+        '/tags',
+      ]),
+    );
     expect(body.components.securitySchemes).toHaveProperty('bearer');
     expect(
       body.paths['/users'].post.requestBody.content['application/json'].schema,

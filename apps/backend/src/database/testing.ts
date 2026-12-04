@@ -1,4 +1,5 @@
 import { DataSource } from 'typeorm';
+import { entities } from './entities.js';
 import { UserEntity } from '../users/user.entity.js';
 import { UsersRepository } from '../users/users.repository.js';
 import { databaseOptions } from './database.options.js';
@@ -7,7 +8,7 @@ import { databaseOptions } from './database.options.js';
 export async function createTestUsersRepository(database = ':memory:') {
   const dataSource = await new DataSource({
     ...databaseOptions({ DATABASE_PATH: database }),
-    entities: [UserEntity],
+    entities,
   }).initialize();
   return {
     dataSource,
