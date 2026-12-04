@@ -15,6 +15,7 @@
     "frontend:preview": "pnpm --filter frontend run preview",
     "frontend:test": "pnpm --filter frontend run test",
     "frontend:test:watch": "pnpm --filter frontend run test:watch",
+    "frontend:test:a11y": "pnpm --filter frontend run test:a11y",
 
     "backend:dev": "pnpm --filter backend run dev",
     "backend:build": "pnpm --filter backend run build",
