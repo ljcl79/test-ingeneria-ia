@@ -19,6 +19,7 @@ pnpm test                # unit tests in both apps
 
 pnpm frontend:dev        # also :build, :lint, :preview, :test, :test:watch
 pnpm frontend:test:a11y  # Playwright + axe in a real browser (once: pnpm --filter frontend exec playwright install chromium)
+pnpm backend:seed        # development posts and users (password codeconnect123)
 pnpm backend:dev         # also :build, :lint, :format, :start:prod, :test:watch, :test:cov, :test:e2e
 
 # single test
@@ -37,13 +38,13 @@ New app scripts that should be reachable from the root need a `frontend:*` / `ba
 
 The frontend calls the backend through the Vite proxy: `/api/*` goes to `http://localhost:3000/*` (prefix stripped; `BACKEND_URL` changes the target), so the backend needs no CORS setup or global route prefix. Requests live in `apps/frontend/src/api/` and are made from pages. The apps share no code or packages.
 
-The backend has user registration (`POST /users`), sign-in (`POST /auth/tokens`, JWT) and the signed-in user (`GET /users/me`), in the `users/` and `auth/` modules. Swagger UI is at `/docs` (JSON at `/docs-json`), outside production only.
+The backend has user registration (`POST /users`), sign-in (`POST /auth/tokens`, JWT) and the signed-in user (`GET /users/me`), in the `users/` and `auth/` modules. Users have a unique `username` derived from their email, and sign-in takes `email` or `username`. The `posts/` module has the feed (`GET /posts`, `GET /tags`), likes, comments and shares; routes that only personalise for a signed-in visitor use `@Authenticate({ optional: true })`, which still answers 401 to a bad token. Swagger UI is at `/docs` (JSON at `/docs-json`), outside production only.
 
 Users are stored in SQLite through TypeORM (`better-sqlite3`). The file is `DATABASE_PATH` (default `data/app.sqlite`, relative to the working directory, gitignored); e2e tests use `:memory:`. `synchronize` is off: a schema change needs a migration in `src/database/migrations/`, listed in `src/database/database.options.ts`, and is applied on startup. Unit tests get a real repository from `src/database/testing.ts`.
 
 `@nestjs/authentication` registers a global guard: every route needs a bearer token unless marked `@Public()`. `JWT_SECRET` (32 bytes or more) signs tokens; it is required in production and has a development fallback. App-wide setup (validation pipe, Swagger) goes in `src/setup.ts`, which the e2e tests share. Request bodies are validated with Zod through `@Body({ schema })`.
 
-The frontend has the login (`/`) and sign-up (`/registro`) pages; `App.tsx` picks one by `window.location.pathname` (no router yet). Both call the backend; the access token is kept in `sessionStorage`, or `localStorage` with "Recordarme".
+The frontend has the feed (`/`), login (`/login`) and sign-up (`/registro`) pages; `App.tsx` picks one by `window.location.pathname` (no router yet). On a 401 the feed drops the session and carries on anonymously; the access token is kept in `sessionStorage`, or `localStorage` with "Recordarme".
 
 ### Frontend
 
