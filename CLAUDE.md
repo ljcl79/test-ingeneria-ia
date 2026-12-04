@@ -18,11 +18,12 @@ pnpm lint                # oxlint in both apps (no ESLint)
 pnpm test                # unit tests in both apps
 
 pnpm frontend:dev        # also :build, :lint, :preview, :test, :test:watch
+pnpm frontend:test:a11y  # Playwright + axe in a real browser (once: pnpm --filter frontend exec playwright install chromium)
 pnpm backend:dev         # also :build, :lint, :format, :start:prod, :test:watch, :test:cov, :test:e2e
 
 # single test
-pnpm backend:test src/app.controller.spec.ts -t "Hello World"
-pnpm backend:test:e2e test/app.e2e-spec.ts
+pnpm backend:test src/users/users.service.spec.ts -t "stores a hash"
+pnpm backend:test:e2e test/auth.e2e-spec.ts
 
 # add a dependency to one app
 pnpm --filter backend add <pkg>
@@ -36,11 +37,17 @@ New app scripts that should be reachable from the root need a `frontend:*` / `ba
 
 The two apps are independent and not yet connected: the backend has no CORS setup or global route prefix, and Vite has no dev proxy. They share no code or packages.
 
-Both are still close to their generator templates (`AppController` / `AppService` and the Vite demo `App.tsx` are samples).
+The backend has user registration (`POST /users`), sign-in (`POST /auth/tokens`, JWT) and the signed-in user (`GET /users/me`), in the `users/` and `auth/` modules. Swagger UI is at `/docs` (JSON at `/docs-json`), outside production only.
+
+Users are stored in SQLite through TypeORM (`better-sqlite3`). The file is `DATABASE_PATH` (default `data/app.sqlite`, relative to the working directory, gitignored); e2e tests use `:memory:`. `synchronize` is off: a schema change needs a migration in `src/database/migrations/`, listed in `src/database/database.options.ts`, and is applied on startup. Unit tests get a real repository from `src/database/testing.ts`.
+
+`@nestjs/authentication` registers a global guard: every route needs a bearer token unless marked `@Public()`. `JWT_SECRET` (32 bytes or more) signs tokens; it is required in production and has a development fallback. App-wide setup (validation pipe, Swagger) goes in `src/setup.ts`, which the e2e tests share. Request bodies are validated with Zod through `@Body({ schema })`.
+
+The frontend has the login (`/`) and sign-up (`/registro`) pages; `App.tsx` picks one by `window.location.pathname` (no router yet). Neither calls the backend.
 
 ### Frontend
 
-Tailwind v4 runs through `@tailwindcss/vite`; design tokens (colors `night`, `surface`, `field`, `accent`…, font Prompt) live in the `@theme` block of `src/index.css`. Vitest + React Testing Library (jsdom, setup in `src/test/setup.ts`, no globals: import `describe/it/expect` from `vitest`) run with `pnpm frontend:test`.
+Tailwind v4 runs through `@tailwindcss/vite`; design tokens live in the `@theme` block of `src/index.css`. Vitest + React Testing Library (jsdom, setup in `src/test/setup.ts`, no globals: import `describe/it/expect` from `vitest`) run with `pnpm frontend:test`.
 
 **Atomic design.** Components live in `src/components/`, one folder per component:
 
@@ -53,6 +60,20 @@ Tailwind v4 runs through `@tailwindcss/vite`; design tokens (colors `night`, `su
 A component imports only from lower levels. Data fetching belongs in `pages/`.
 
 **Styling.** Use Tailwind utility classes; do not add per-component CSS files.
+
+- The visual language is defined in the theme: colors, fonts (`font-sans` Instrument Sans, `font-display` Mulish, `font-mono` Source Code Pro), type scale (`text-display`, `text-body`, `text-label`, `text-caption`, `text-action`…) and radius by role (`rounded-field`, `rounded-control`, `rounded-panel`, `rounded-card`).
+- No arbitrary values (`text-[13px]`, `p-[33px]`, `bg-[#222]`). Use a theme token or the Tailwind scale; if the design needs a new value, add a token to `@theme`.
+
+**Figma.** Get design details through the Figma MCP server. Reuse and extend existing components before creating new ones, and fix differences you find between the code and the design. Figma paddings include the 1px border (`17px` is `px-4` plus the border). Download assets into `public/`; never reference temporary Figma URLs.
+
+**Accessibility.** The bar is WCAG 2.1 level AA.
+
+- Text contrast at least 4.5:1 (3:1 for large text), placeholders included; control borders and focus indicators at least 3:1 (`control-border` token). Accessibility wins over the Figma value.
+- Every input has a label; required fields set `required`; errors are text (never color alone) with `role="alert"`, and submitting focuses the first invalid field.
+- Everything works by keyboard, in a logical order, with visible focus. Content reflows at 320px and survives forced text spacing.
+- Every page sets its own title (`AuthTemplate` does it from `title`).
+- Each page has a jsdom axe test (`*.a11y.test.tsx`, helper `src/test/axe.ts`) and is listed in `e2e/a11y.spec.ts`. axe alone misses most of these problems (non-text contrast, announcements, titles), so keep the explicit checks.
+- 44×44px targets and 16px body text are recommendations beyond AA, not adopted yet.
 
 **Tests.** Every component has a test next to it (`Button/Button.tsx`, `Button/Button.test.tsx`) covering its main functionality: what the user sees and can do, not implementation details or class names. A component is not done until its test passes.
 
